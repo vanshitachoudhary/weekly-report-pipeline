@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Sales Report</title><style>
+:root{--bg:#f6f4f0;--card:#fff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e0da;--up:#1b7f3b;--down:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#17130f;--card:#241d17;--text:#f2ece4;--muted:#a79d90;--line:#3a3027;--up:#6fd08c;--down:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Arial,sans-serif}.w{max-width:1100px;margin:auto;padding:22px 16px 40px}
+h1{margin:0;font-size:24px}.s{color:var(--muted);font-size:13px;margin:4px 0 16px}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.c small{color:var(--muted);font-size:11px;text-transform:uppercase}.c b{display:block;font-size:26px;margin:4px 0}.up{color:var(--up)}.down{color:var(--down)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{position:relative;height:250px}.wide{grid-column:1/-1}h2{font-size:14px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:6px 4px;border-top:1px solid var(--line)}td:last-child{text-align:right}@media(max-width:760px){.g{grid-template-columns:1fr}}
+</style></head><body><div class="w"><h1>Weekly Sales Report</h1><div class="s" id="s"></div><div class="k" id="k"></div>
+<div class="g"><div class="c wide"><h2>Sales, last 12 weeks ($)</h2><div class="box"><canvas id="a"></canvas></div></div>
+<div class="c"><h2>Top 5 products this week</h2><table id="t"></table></div><div class="c"><h2>Sales by region this week ($)</h2><div class="box"><canvas id="b"></canvas></div></div></div>
+<p class="s" id="f"></p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script>
+const R={"week_start": "24 Dec 2018", "week_end": "30 Dec 2018", "data_through": "30 Dec 2018", "built_at": "05 Dec 2026 17:02 UTC", "kpis": {"sales": {"value": 15210.89, "vs_prev": -21.8, "vs_4wk": -31.3}, "orders": {"value": 46.0, "vs_prev": -8.0, "vs_4wk": -12.0}, "customers": {"value": 44.0, "vs_prev": -4.3, "vs_4wk": -12.9}, "avg_order_value": {"value": 330.67, "vs_prev": -15.0, "vs_4wk": -19.2}}, "top": [["Hewlett Packard LaserJet 3310 Copier", 2879.95], ["DMI Arturo Collection Mission-style Design Wood Chair", 1479.6], ["Office Impressions Heavy Duty Welded Shelving & Multimedia Storage Drawers", 1003.62], ["Global Leather Executive Chair", 842.38], ["Xerox 1915", 838.8]], "region": [["West", 7394.75], ["South", 3952.98], ["East", 1947.83], ["Central", 1915.32]], "category": [["Office Supplies", 5446.15], ["Furniture", 5431.06], ["Technology", 4333.67]], "trend": [["08 Oct", 16509.83], ["15 Oct", 13270.82], ["22 Oct", 21535.27], ["29 Oct", 29017.47], ["05 Nov", 20015.55], ["12 Nov", 30572.45], ["19 Nov", 22212.77], ["26 Nov", 35998.9], ["03 Dec", 21537.24], ["10 Dec", 11542.83], ["17 Dec", 19457.07], ["24 Dec", 15210.89]]},$=i=>document.getElementById(i),m=v=>"$"+Math.round(v).toLocaleString("en-US");
+$("s").textContent="Week of "+R.week_start+" to "+R.week_end+" (Monday to Sunday). Data through "+R.data_through+".";
+const L={sales:["Sales",m],orders:["Orders",v=>Math.round(v).toLocaleString("en-US")],customers:["Customers",v=>Math.round(v).toLocaleString("en-US")],avg_order_value:["Average order value",v=>"$"+v.toFixed(2)]};
+const d=(p,t)=>p==null?"":`<span class="${p>=0?"up":"down"}">${p>=0?"+":""}${p}% ${t}</span> `;
+$("k").innerHTML=Object.keys(L).map(k=>{const x=R.kpis[k];return `<div class="c"><small>${L[k][0]}</small><b>${L[k][1](x.value)}</b><div>${d(x.vs_prev,"vs last week")}</div><div>${d(x.vs_4wk,"vs 4-week avg")}</div></div>`}).join("");
+$("t").innerHTML=R.top.map(r=>`<tr><td>${r[0]}</td><td>${m(r[1])}</td></tr>`).join("");
+Chart.defaults.maintainAspectRatio=false;Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue("--muted");
+new Chart($("a"),{type:"line",data:{labels:R.trend.map(x=>x[0]),datasets:[{data:R.trend.map(x=>x[1]),borderColor:"#7b4a2d",backgroundColor:"#7b4a2d33",fill:true,tension:.25}]},options:{plugins:{legend:{display:false}}}});
+new Chart($("b"),{type:"bar",data:{labels:R.region.map(x=>x[0]),datasets:[{data:R.region.map(x=>x[1]),backgroundColor:"#3b7a78"}]},options:{plugins:{legend:{display:false}}}});
+$("f").textContent="Built automatically on "+R.built_at+". Source: sales data pulled by pipeline.py.";
+</script></body></html>

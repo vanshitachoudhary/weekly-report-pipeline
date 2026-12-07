@@ -1,0 +1,27 @@
+name: Weekly report
+on:
+  schedule:
+    - cron: "30 3 * * 1"      # every Monday 03:30 UTC = 09:00 India time
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
+permissions:
+  contents: write
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Pull data and rebuild the report
+        env:
+          DATA_URL: ${{ secrets.DATA_URL }}     # your Google Sheet CSV link (optional)
+        run: python pipeline.py
+      - name: Save the refreshed report to the repo
+        run: |
+          git config user.name "report-bot"
+          git config user.email "report-bot@users.noreply.github.com"
+          git add docs output
+          git diff --staged --quiet || git commit -m "Weekly report refresh"
+          git push
