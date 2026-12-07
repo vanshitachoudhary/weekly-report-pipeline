@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 DATA_URL = os.environ.get("DATA_URL", "").strip()          # live source (optional)
-LOCAL_FILE = os.environ.get("DATA_FILE", "data/sales.csv")  # used when DATA_URL is empty
+LOCAL_FILE = os.environ.get("DATA_FILE", "sales.csv")  # used when DATA_URL is empty
 REQUIRED = ["Order ID", "Order Date", "Customer ID", "Region", "Category", "Product Name", "Sales"]
 OUT_HTML, OUT_CSV, OUT_XLSX = "docs/index.html", "output/weekly_summary.csv", "output/weekly_summary.xlsx"
 
